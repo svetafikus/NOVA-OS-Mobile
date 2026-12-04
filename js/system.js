@@ -2,6 +2,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const screens=['lockscreen','home','appview'];
 const appNames={phone:'Телефон',messages:'Сообщения',camera:'Камера',gallery:'Галерея',browser:'Браузер',music:'Музыка',ai:'NOVA AI',files:'Файлы',store:'NOVA Store',settings:'Настройки',account:'NOVA ID'};
 // Вставьте URL вашего Cloudflare Worker (POST { "text": "..." } -> { "reply": "..." }). Оставьте пустым для локального демо-ответчика.
+// Пример: const NOVA_AI_PROXY_URL = 'https://nova-mobile-gemini-proxy.ТВОЙ_SUBDOMAIN.workers.dev/';
 const NOVA_AI_PROXY_URL = '';
 let currentApp='', ccOpen=false, startY=0, locked=true;
 

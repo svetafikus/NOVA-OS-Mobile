@@ -1,6 +1,8 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const screens=['lockscreen','home','appview'];
 const appNames={phone:'Телефон',messages:'Сообщения',camera:'Камера',gallery:'Галерея',browser:'Браузер',music:'Музыка',ai:'NOVA AI',files:'Файлы',store:'NOVA Store',settings:'Настройки',account:'NOVA ID'};
+// Вставьте URL вашего Cloudflare Worker (POST { "text": "..." } -> { "reply": "..." }). Оставьте пустым для локального демо-ответчика.
+const NOVA_AI_PROXY_URL = '';
 let currentApp='', ccOpen=false, startY=0, locked=true;
 
 function timeNow(){const d=new Date();return d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}
@@ -66,16 +68,37 @@ function appendAiBubble(text, who){
   log.scrollTop = log.scrollHeight;
 }
 
-function sendNovaAi(){
+async function sendNovaAi(){
   const inp = $('#aiInput');
   if(!inp) return;
   const v = inp.value.trim();
   if(!v) { toast('Введите сообщение'); return; }
   appendAiBubble(v, 'me');
   inp.value = '';
-  setTimeout(()=>{
-    appendAiBubble(novaAiAnswer(v), 'ai');
-  }, 120);
+  if(!NOVA_AI_PROXY_URL){
+    setTimeout(()=>{ appendAiBubble(novaAiAnswer(v), 'ai'); }, 120);
+    return;
+  }
+  appendAiBubble('…', 'ai');
+  const log = $('#novaAiLog');
+  const placeholder = log && log.lastElementChild;
+  try {
+    const res = await fetch(NOVA_AI_PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: v })
+    });
+    const data = await res.json().catch(()=> ({}));
+    if(placeholder && placeholder.textContent === '…') placeholder.remove();
+    if(!res.ok){
+      appendAiBubble('Ошибка: ' + (data.error || res.statusText || 'запрос не удался'), 'ai');
+      return;
+    }
+    appendAiBubble(data.reply || 'Пустой ответ.', 'ai');
+  } catch(e){
+    if(placeholder && placeholder.textContent === '…') placeholder.remove();
+    appendAiBubble('Сеть недоступна или прокси не отвечает.', 'ai');
+  }
 }
 
 function appMarkup(n){

@@ -5,7 +5,7 @@
  * 1) Установите wrangler, войдите в аккаунт Cloudflare.
  * 2) Создайте Worker и задайте секрет:
  *      wrangler secret put GEMINI_API_KEY
- *    (вставьте ключ при запросе; ключ НЕ из чата, создайте новый в Google AI Studio)
+ *    (вставьте ключ при запросе; создавайте ключ в Google AI Studio, не вставляйте ключи из чата/скриншотов)
  * 3) Задеплойте этот файл как worker.js (или подключите через wrangler.toml).
  * 4) В NOVA-OS-Mobile/js/system.js укажите PROXY_URL = "https://<ваш-worker>.<subdomain>.workers.dev/"
  *

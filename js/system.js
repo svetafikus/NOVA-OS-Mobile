@@ -1,8 +1,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const screens=['lockscreen','home','appview'];
 const appNames={phone:'Телефон',messages:'Сообщения',camera:'Камера',gallery:'Галерея',browser:'Браузер',music:'Музыка',ai:'NOVA AI',files:'Файлы',store:'NOVA Store',settings:'Настройки',account:'NOVA ID'};
-// Вставьте URL вашего Cloudflare Worker (POST { "text": "..." } -> { "reply": "..." }). Оставьте пустым для локального демо-ответчика.
-// Пример: const NOVA_AI_PROXY_URL = 'https://nova-mobile-gemini-proxy.ТВОЙ_SUBDOMAIN.workers.dev/';
+// Если вдруг понадобится прокси позже — вставь URL сюда, ключи только на сервере.
 const NOVA_AI_PROXY_URL = '';
 let currentApp='', ccOpen=false, startY=0, locked=true;
 
@@ -23,27 +22,47 @@ function unlock(){locked=false;showScreen('home');}
 function goHome(){currentApp='';showScreen('home');}
 
 function novaAiAnswer(raw){
-  const q=(raw||'').trim().toLowerCase();
-  if(!q) return 'Напиши вопрос — я отвечу.';
-  if(/кто (создал|сделал|разработал)|кем создан|автор|создател|who made|who created/.test(q)){
-    return 'Меня создал Света Фикус (svetafikus).\nGitHub: https://github.com/svetafikus';
+  const q=(raw||'').trim();
+  const t=q.toLowerCase();
+  if(!q) return 'Напиши сообщение — отвечу.';
+  if(/кто (создал|сделал|разработал|придумал)|кем создан|кто автор|создател|who (made|created)|made by/.test(t)){
+    return 'Меня создал Света Фикус (svetafikus).\nGitHub: https://github.com/svetafikus\nРепозиторий NOVA OS Mobile: https://github.com/svetafikus/NOVA-OS-Mobile';
   }
-  if(/света фикус|svetafikus|светой фикус/.test(q)){
-    return 'Света Фикус (svetafikus) — создатель NOVA OS Mobile.\nПрофиль: https://github.com/svetafikus';
+  if(/света фикус|svetafikus/.test(t)){
+    return 'Света Фикус — создатель NOVA OS Mobile.\nПрофиль: https://github.com/svetafikus';
   }
-  if(/что (это|такое) nova|nova os mobile|что за nova/.test(q)){
-    return 'NOVA OS Mobile — мобильная веб/PWA-оболочка в стиле Nothing. Работает в браузере и может устанавливаться на экран (Android/iOS).';
+  if(/что (это|такое) nova|nova os mobile|nova ai/.test(t)){
+    return 'NOVA OS Mobile — веб/PWA-оболочка в стиле Nothing для Android и iOS (установка через браузер на главный экран). NOVA AI здесь — встроенный помощник без внешних API (отвечает по правилам).';
   }
-  if(/github|гитхаб|ссылка на (гитхаб|github)|репозитор/.test(q)){
-    return 'GitHub: https://github.com/svetafikus\nРепозиторий NOVA OS Mobile: https://github.com/svetafikus/NOVA-OS-Mobile';
+  if(/github|гитхаб|ссылка|repo|репозитор/.test(t)){
+    return 'GitHub Светы: https://github.com/svetafikus\nNOVA OS Mobile: https://github.com/svetafikus/NOVA-OS-Mobile';
   }
-  if(/привет|hello|хай|hey|здравствуй|здорово/.test(q)){
-    return 'Привет. Я NOVA AI (демо-режим, без внешнего API).\nСпроси: «кто тебя создал?»';
+  if(/апи|api|ключ|gemini|deepseek|chatgpt|gpt/.test(t)){
+    return 'Здесь нет подключения к внешним API (Gemini/DeepSeek и т.д.). Я работаю офлайн по встроенным правилам. Если спрашивают, кто меня создал — Света Фикус (https://github.com/svetafikus).';
   }
-  if(/помощ|help|что умеешь/.test(q)){
-    return 'Я локальный помощник NOVA AI. Могу сказать, кто меня создал, дать ссылки GitHub и кратко описать NOVA OS Mobile.';
+  if(/как (установить|поставить)|установка|pwa|на главный экран|android|айфон|iphone/.test(t)){
+    return 'Android (Chrome): меню → «Установить приложение» или «Добавить на главный экран».\niPhone (Safari): «Поделиться» → «На экран Домой».\nОткрывай сайт по HTTPS для лучшей работы PWA.';
   }
-  return 'Я NOVA AI (локально). Пока без внешнего API (Gemini/DeepSeek не подключены в этой демо-сборке).\nСпроси «кто тебя создал?» — отвечу. Создатель: Света Фикус — https://github.com/svetafikus';
+  if(/apk|ipa|магазин|play store|app store/.test(t)){
+    return 'Готовых APK/IPA в репозитории нет. Сейчас это PWA: ставится через браузер. Для магазинов обычно делают обёртку (например Capacitor) и сборку в Android Studio/Xcode.';
+  }
+  if(/привет|hello|hi|хай|hey|здравствуй|здорово|добрый день|добрый вечер/.test(t)){
+    return 'Привет. Я NOVA AI (офлайн, без API). Могу рассказать, кто меня создал, дать ссылки GitHub или подсказать про установку PWA.';
+  }
+  if(/помощ|help|что (ты )?умеешь|команды|возможност/.test(t)){
+    return 'Я работаю без интернета к ИИ-моделям. Спроси:\n— «кто тебя создал?»\n— «ссылки GitHub»\n— «как установить на телефон?»\n— «что такое NOVA OS Mobile?»\n— «APK/IPA?»';
+  }
+  if(/спасибо|thanks|благодар/.test(t)){
+    return 'Пожалуйста.';
+  }
+  if(/пока|до свидания|bye/.test(t)){
+    return 'Пока.';
+  }
+  // Простой «эхо-ум»: если вопрос длинный, даём шаблонный полезный ответ
+  if(q.length > 120){
+    return 'Я офлайн NOVA AI и не подключён к внешней модели. Могу ответить по темам: создатель (Света Фикус, github.com/svetafikus), установка PWA, NOVA OS Mobile, APK/IPA. Попробуй переформулировать короче.';
+  }
+  return 'Понял: «' + (q.length > 80 ? q.slice(0,80)+'…' : q) + '».\nЯ офлайн без API. Спроси «кто тебя создал?», «ссылки GitHub» или «как установить?» — отвечу точнее.';
 }
 
 function appendAiBubble(text, who){
@@ -77,7 +96,7 @@ async function sendNovaAi(){
   appendAiBubble(v, 'me');
   inp.value = '';
   if(!NOVA_AI_PROXY_URL){
-    setTimeout(()=>{ appendAiBubble(novaAiAnswer(v), 'ai'); }, 120);
+    setTimeout(()=>{ appendAiBubble(novaAiAnswer(v), 'ai'); }, 80);
     return;
   }
   appendAiBubble('…', 'ai');
@@ -116,7 +135,7 @@ function appMarkup(n){
   gallery:['Галерея','Локальная демо-галерея NOVA.','Ваши фотографии','Пока нет выбранных фотографий.'],
   browser:['Браузер','Быстрый переход на сайты.','Поиск в интернете','Открывайте страницы в новой вкладке.'],
   music:['Музыка','Музыкальный центр NOVA.','Сейчас не воспроизводится','Добавьте аудиофайл в будущем обновлении.'],
-  ai:['NOVA AI','Встроенный помощник (демо, без внешнего API).','Чат','Спроси: «кто тебя создал?»'],
+  ai:['NOVA AI','Офлайн-помощник (без API). Отвечает по правилам.','Чат','Спроси: «кто тебя создал?», «как установить?», «ссылки GitHub».'],
   files:['Файлы','Файловый раздел веб-приложения.','Мои файлы','Выбранные файлы будут доступны в этой сессии.'],
   store:['NOVA Store','Магазин приложений NOVA. На первом этапе каталог демонстрационный.','Откройте новые возможности','Каталог скоро появится.'],
   account:['NOVA ID','Профиль пользователя NOVA.','Создатель NOVA OS Mobile','Света Фикус (svetafikus)\n<a href="https://github.com/svetafikus" target="_blank" rel="noopener" style="color:#d9ff43">github.com/svetafikus</a>\n<a href="https://github.com/svetafikus/NOVA-OS-Mobile" target="_blank" rel="noopener" style="color:#d9ff43">Репозиторий NOVA-OS-Mobile ↗</a>']
@@ -129,7 +148,7 @@ function appMarkup(n){
     extra='<div id="novaAiLog" style="display:flex;flex-direction:column;gap:10px;max-height:42vh;overflow:auto;margin-bottom:12px;padding-right:4px"></div>'
       +'<input id="aiInput" placeholder="Напишите сообщение..." style="width:100%;padding:14px;border-radius:13px;border:1px solid #444;background:#181818;color:white">'
       +'<button class="pill" id="aiSend" style="margin-top:12px">Отправить</button>'
-      +'<p style="font-size:10px;color:#777;margin-top:10px;line-height:1.4">NOVA AI — локальный демо-ответчик (без внешнего API). Создатель: Света Фикус (<a href="https://github.com/svetafikus" target="_blank" rel="noopener" style="color:#d9ff43">github.com/svetafikus</a>).</p>';
+      +'<p style="font-size:10px;color:#777;margin-top:10px;line-height:1.4">NOVA AI — офлайн (без API). Создатель: Света Фикус (<a href="https://github.com/svetafikus" target="_blank" rel="noopener" style="color:#d9ff43">github.com/svetafikus</a>).</p>';
   }
   return `<div class="app-hero">${title}</div><p class="app-description">${desc}</p><div class="app-card"><b>${card}</b><p style="white-space:pre-line">${body}</p></div>${extra}`;
 }
@@ -143,7 +162,7 @@ function openApp(name){
     setTimeout(()=>{
       const log=$('#novaAiLog');
       if(log && log.children.length===0){
-        appendAiBubble('Привет. Я NOVA AI (демо). Спроси: «кто тебя создал?»', 'ai');
+        appendAiBubble('Привет. Я NOVA AI (офлайн, без API). Спроси: «кто тебя создал?», «как установить на телефон?», «ссылки GitHub».', 'ai');
       }
     },50);
   }

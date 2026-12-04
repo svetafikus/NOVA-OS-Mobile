@@ -1,0 +1,9 @@
+{
+  "name": "NOVA OS Mobile",
+  "short_name": "NOVA OS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "description": "NOVA OS Mobile — Nothing-inspired mobile interface"
+}

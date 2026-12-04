@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NOVA OS">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/system.css">
+  <title>NOVA OS Mobile</title>
+</head>
+<body>
+  <div id="device" class="device">
+    <div class="wallpaper"></div>
+    <div class="statusbar"><span id="statusTime">9:41</span><span class="statusRight">● ● ● <span class="battery">▰</span></span></div>
+
+    <section id="lockscreen" class="screen lockscreen">
+      <div class="lock-top"><span class="lock-date" id="lockDate">ПЯТНИЦА, 4 ДЕКАБРЯ</span><span class="lock-weather">—°</span></div>
+      <div class="lock-clock" id="lockClock">09:41</div>
+      <div class="lock-subtitle">NOVA SYSTEM</div>
+      <div class="lock-notifications" id="lockNotifications">
+        <div class="notification"><span class="notification-icon">N</span><div><b>NOVA</b><p>Добро пожаловать в новую систему.</p><small>только что</small></div></div>
+      </div>
+      <div class="lock-bottom"><button class="round-action" aria-label="Фонарик">◉</button><div class="unlock-hint">Проведите вверх, чтобы открыть</div><button class="round-action" aria-label="Камера">▣</button></div>
+    </section>
+
+    <section id="home" class="screen home hidden">
+      <header class="home-header"><div><div class="eyebrow">ПЯТНИЦА, 4 ДЕКАБРЯ</div><div class="greeting">Добрый день.</div></div><button class="profile-button" data-app="account">N</button></header>
+      <div class="clock-widget"><div class="widget-time" id="homeClock">09:41</div><div class="widget-bottom"><span id="homeDate">4 ДЕКАБРЯ</span><span>◌ NOVA</span></div></div>
+      <div class="widget-grid">
+        <div class="small-widget"><span class="widget-label">ПОГОДА</span><strong>—°</strong><small>Нет данных</small></div>
+        <div class="small-widget"><span class="widget-label">БАТАРЕЯ</span><strong>100%</strong><small>Состояние устройства</small></div>
+      </div>
+      <div class="section-label">ПРИЛОЖЕНИЯ</div>
+      <div class="app-grid">
+        <button class="app-icon" data-app="phone"><span class="glyph">⌕</span><small>Телефон</small></button>
+        <button class="app-icon" data-app="messages"><span class="glyph">▤</span><small>Сообщения</small></button>
+        <button class="app-icon" data-app="camera"><span class="glyph">◎</span><small>Камера</small></button>
+        <button class="app-icon" data-app="gallery"><span class="glyph">▧</span><small>Галерея</small></button>
+        <button class="app-icon" data-app="browser"><span class="glyph">◉</span><small>Браузер</small></button>
+        <button class="app-icon" data-app="music"><span class="glyph">♫</span><small>Музыка</small></button>
+        <button class="app-icon" data-app="ai"><span class="glyph">✳</span><small>NOVA AI</small></button>
+        <button class="app-icon" data-app="files"><span class="glyph">▱</span><small>Файлы</small></button>
+        <button class="app-icon" data-app="store"><span class="glyph">＋</span><small>Магазин</small></button>
+        <button class="app-icon" data-app="settings"><span class="glyph">⚙</span><small>Настройки</small></button>
+      </div>
+      <div class="dock">
+        <button class="dock-icon" data-app="phone">⌕</button><button class="dock-icon" data-app="messages">▤</button><button class="dock-icon" data-app="browser">◉</button><button class="dock-icon" data-app="settings">⚙</button>
+      </div>
+    </section>
+
+    <section id="appview" class="screen appview hidden">
+      <div class="app-top"><button id="backHome" class="back-button">‹</button><span id="appTitle">Приложение</span><button id="closeApp" class="close-button">×</button></div>
+      <div id="appContent" class="app-content"></div>
+    </section>
+
+    <section id="controlCenter" class="control-center hidden">
+      <div class="cc-handle"></div><div class="cc-heading"><span>Центр управления</span><button id="ccClose">Готово</button></div>
+      <div class="cc-grid">
+        <button class="cc-tile active" data-toggle="airplane"><b>✈</b><span>Авиарежим</span></button>
+        <button class="cc-tile" data-toggle="wifi"><b>◉</b><span>Wi-Fi</span></button>
+        <button class="cc-tile" data-toggle="bluetooth"><b>ᛒ</b><span>Bluetooth</span></button>
+        <button class="cc-tile" data-toggle="focus"><b>☾</b><span>Фокус</span></button>
+      </div>
+      <div class="slider-card"><span>☼ Яркость</span><input id="brightness" type="range" min="30" max="100" value="100"></div>
+      <div class="slider-card"><span>◖ Громкость</span><input id="volume" type="range" min="0" max="100" value="65"></div>
+      <div class="media-card"><div><b>Сейчас не воспроизводится</b><small>NOVA Music</small></div><span>▶︎</span></div>
+    </section>
+    <div class="gesture-area" id="gestureArea"><div class="home-indicator"></div></div>
+    <div id="toast" class="toast"></div>
+  </div>
+  <script src="js/system.js"></script>
+</body>
+</html>

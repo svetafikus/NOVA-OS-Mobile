@@ -1,0 +1,6 @@
+name = "nova-mobile-gemini-proxy"
+main = "cloudflare-worker-gemini-example.js"
+compatibility_date = "2025-01-01"
+
+# После деплоя задайте секрет (не храните ключ в этом файле):
+#   npx wrangler secret put GEMINI_API_KEY
